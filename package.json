@@ -1,0 +1,17 @@
+{
+  "name": "project-page",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Modern GitHub portfolio page — showcases repos fetched from the GitHub API.",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run fetch:data && vite build",
+    "preview": "vite preview",
+    "fetch:data": "node scripts/fetch-repos.mjs"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.5",
+    "vite": "^8.1.5"
+  }
+}

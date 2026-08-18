@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>小满1221 · 项目主页</title>
+    <meta
+      name="description"
+      content="小满1221（xiaoman1221）的项目主页 —— 从 GitHub 实时同步的个人开源项目展示。"
+    />
+    <meta property="og:title" content="小满1221 · 项目主页" />
+    <meta property="og:description" content="从 GitHub 实时同步的个人开源项目展示。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://github.com/xiaoman1221" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090b'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='300' fill='%23fafafa' text-anchor='middle'%3E%E5%B0%8F%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- 顶部导航 -->
+    <header class="nav">
+      <div class="nav-inner">
+        <a class="brand" href="#top">
+          <span class="brand-name">小满1221</span>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <span class="brand-sub">projects</span>
+        </a>
+        <nav class="nav-links" aria-label="主导航">
+          <a href="#projects">项目</a>
+          <a href="#about">关于</a>
+        </nav>
+        <a
+          class="btn btn-primary btn-sm"
+          href="https://github.com/xiaoman1221"
+          target="_blank"
+          rel="noopener"
+        >
+          GitHub
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M7 17 17 7M9 7h8v8" />
+          </svg>
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero" id="top">
+        <div class="hero-top reveal">
+          <img id="avatar" class="avatar" alt="小满1221 的头像" width="40" height="40" />
+          <p class="eyebrow">OPEN SOURCE PORTFOLIO</p>
+        </div>
+
+        <h1 class="hero-title reveal">
+          小满1221<span class="hero-title-dim">.</span>
+        </h1>
+        <p class="hero-bio reveal" id="bio">
+          天上如是，地下亦然。独立开发者，这里汇总了我在 GitHub 上的全部公开项目 ——
+          从后端服务到前端应用，从工具脚本到学习实践。
+        </p>
+
+        <div class="hero-actions reveal">
+          <a class="btn btn-primary" href="https://github.com/xiaoman1221" target="_blank" rel="noopener">
+            GitHub 主页
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M7 17 17 7M9 7h8v8" />
+            </svg>
+          </a>
+          <a class="btn btn-ghost" href="https://www.xiaoman1221.ink" target="_blank" rel="noopener">
+            博客
+          </a>
+          <a class="btn btn-ghost" href="mailto:im@manjiuqi.com">联系我</a>
+        </div>
+
+        <dl class="hero-stats reveal">
+          <div class="stat">
+            <dt>公开仓库</dt>
+            <dd id="stat-repos">–</dd>
+          </div>
+          <div class="stat">
+            <dt>Stars</dt>
+            <dd id="stat-stars">–</dd>
+          </div>
+          <div class="stat">
+            <dt>Followers</dt>
+            <dd id="stat-followers">–</dd>
+          </div>
+          <div class="stat">
+            <dt>Following</dt>
+            <dd id="stat-following">–</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- 项目 -->
+      <section class="projects" id="projects">
+        <div class="section-head reveal">
+          <div>
+            <p class="eyebrow">PROJECTS</p>
+            <h2>项目</h2>
+          </div>
+          <div class="section-aside">
+            <span class="count-pill" id="count-pill">– 个项目</span>
+            <span class="live-badge" id="live-badge">实时同步</span>
+          </div>
+        </div>
+
+        <div class="toolbar reveal">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              id="search"
+              type="search"
+              placeholder="搜索项目名称、描述、标签…"
+              autocomplete="off"
+            />
+          </div>
+          <div class="toolbar-right">
+            <label class="switch" title="只显示非 fork 的原创项目">
+              <input id="hide-forks" type="checkbox" />
+              <span class="switch-box" aria-hidden="true"></span>
+              <span>只看原创</span>
+            </label>
+            <select id="sort" class="select" aria-label="排序方式">
+              <option value="updated">最近更新</option>
+              <option value="stars">Star 最多</option>
+              <option value="forks">Fork 最多</option>
+              <option value="name">名称 A-Z</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="lang-filters reveal" id="lang-filters" aria-label="语言筛选">
+          <button class="pill active" data-lang="all">全部</button>
+        </div>
+
+        <div class="projects-list" id="cards" aria-live="polite"></div>
+
+        <div class="empty hidden" id="empty">
+          <p>没有找到匹配的项目</p>
+          <button class="btn btn-ghost" id="reset-btn">清除筛选</button>
+        </div>
+      </section>
+
+      <!-- 关于 -->
+      <section class="about" id="about">
+        <div class="about-grid">
+          <div class="reveal">
+            <p class="eyebrow">ABOUT</p>
+            <h2>关于</h2>
+          </div>
+          <div class="about-body reveal">
+            <p>
+              你好，我是<strong>小满1221</strong>，一名热爱折腾的开源开发者。
+              这里展示我目前在 GitHub 上公开的全部项目 —— 从 Go 后端服务、前端应用，
+              到各种有趣的小工具与学习实践。
+            </p>
+            <p>
+              项目数据通过 GitHub API 获取并实时同步；页面为纯静态实现，
+              无框架依赖，部署在任何静态托管平台即可运行。
+            </p>
+            <ul class="about-tags">
+              <li>Go</li>
+              <li>TypeScript</li>
+              <li>Vue</li>
+              <li>Python</li>
+              <li>Kotlin</li>
+              <li>Cloudflare</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <p>© <span id="year"></span> 小满1221 · 保持简单</p>
+        <p>
+          <span id="data-note"></span>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          Powered by
+          <a href="https://docs.github.com/rest" target="_blank" rel="noopener">GitHub API</a>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          更新于 <span id="generated-at">–</span>
+        </p>
+      </div>
+    </footer>
+
+    <!-- 项目行模板 -->
+    <template id="card-tpl">
+      <article class="project">
+        <div class="project-main">
+          <div class="project-head">
+            <h3 class="project-name">
+              <a class="project-link" target="_blank" rel="noopener"></a>
+              <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M7 17 17 7M9 7h8v8" />
+              </svg>
+            </h3>
+            <div class="project-badges"></div>
+          </div>
+          <p class="project-desc"></p>
+          <div class="project-topics"></div>
+        </div>
+        <div class="project-meta">
+          <span class="meta lang">
+            <span class="lang-dot" aria-hidden="true"></span>
+            <span class="lang-name"></span>
+          </span>
+          <span class="meta" title="Stars">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="m12 3 2.7 5.6 6.3.9-4.5 4.4 1 6.1-5.5-2.9-5.5 2.9 1-6.1L3 9.5l6.3-.9L12 3Z" />
+            </svg>
+            <span class="star-count"></span>
+          </span>
+          <span class="meta" title="Forks">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="6" cy="5" r="2" />
+              <circle cx="18" cy="5" r="2" />
+              <circle cx="12" cy="19" r="2" />
+              <path d="M6 7v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7M12 11v6" />
+            </svg>
+            <span class="fork-count"></span>
+          </span>
+          <span class="meta updated"><span class="updated-text"></span></span>
+          <a
+            class="meta external"
+            target="_blank"
+            rel="noopener"
+            title="访问主页"
+            ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M7 17 17 7M9 7h8v8" />
+            </svg></a
+          >
+        </div>
+      </article>
+    </template>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
