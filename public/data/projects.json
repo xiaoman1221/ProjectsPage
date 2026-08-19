@@ -1,0 +1,81 @@
+{
+  "source": "custom",
+  "generated_at": "2026-08-19T00:00:00+08:00",
+  "profile": {
+    "login": "xiaoman1221",
+    "name": "小满1221",
+    "bio": "天上如是，地下亦然 | 独立开发者，学生。",
+    "blog": "https://www.yhdzz.cn",
+    "location": "中国",
+    "avatar_url": "/images/avatar.png",
+    "html_url": "https://github.com/xiaoman1221"
+  },
+
+  "repos": [
+    {
+      "name": "HitokotoGo",
+      "html_url": "https://github.com/xiaoman1221/HitokotoGo",
+      "homepage": "https://hitokotogo.yhdzz.cn/",
+      "description": "一个基于 Go 实现的轻量级一言（Hitokoto）服务，提供随机句子 API 与统计页面，支持启动时自动更新句子数据。",
+      "language": "Go",
+      "stargazers_count": 2,
+      "forks_count": 0,
+      "topics": ["hitokoto", "api", "go"],
+      "fork": false,
+      "archived": false,
+      "pushed_at": "2026-08-16T17:01:31Z"
+    },
+    {
+      "name": "OauthGo",
+      "html_url": "https://github.com/xiaoman1221/OauthGo",
+      "homepage": "https://o.1v.fit",
+      "description": "统一授权管理服务，基于 Go 构建，集中处理多端登录与授权流程。",
+      "language": "Go",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "topics": ["oauth", "auth", "go"],
+      "fork": false,
+      "archived": false,
+      "pushed_at": "2026-08-16T19:27:12Z"
+    },
+    {
+      "name": "DomainManager",
+      "html_url": "https://github.com/xiaoman1221/DomainManager",
+      "homepage": "https://d.1v.fit",
+      "description": "域名管理系统，Go 后端实现，支持域名信息的统一管理与维护。",
+      "language": "Go",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "topics": ["domain", "go"],
+      "fork": false,
+      "archived": false,
+      "pushed_at": "2026-08-17T07:39:01Z"
+    },
+    {
+      "name": "ePayGo",
+      "html_url": "https://git.1v.fit/xiaoman1221/ePayGo",
+      "homepage": "https://ep.1v.fit",
+      "description": "聚合国内外支付方式的开放平台。",
+      "language": "Go",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "topics": ["payment", "go"],
+      "fork": false,
+      "archived": false,
+      "pushed_at": "2026-08-17T07:39:01Z"
+    },
+    {
+      "name": "HealthCheckWeb",
+      "html_url": "https://git.1v.fit/xiaoman1221/HealthCheckWeb",
+      "homepage": "https://hc.yhdzz.cn",
+      "description": "每日健康打卡系统 —— 记录健康状态，关注身体变化。",
+      "language": "Go",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "topics": ["domain", "go"],
+      "fork": false,
+      "archived": false,
+      "pushed_at": "2026-08-17T07:39:01Z"
+    }
+  ]
+}

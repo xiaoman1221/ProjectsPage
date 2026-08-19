@@ -1,10 +1,11 @@
 /**
  * Modern GitHub portfolio — app logic.
- * Loads the cached snapshot instantly, then refreshes live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loads a locally maintained project list (public/data/projects.json).
+ * No external API dependency. Supports dark / light theme switching.
  */
 
-const USERNAME = 'xiaoman1221';
+const DATA_URL = '/data/projects.json';
+const THEME_KEY = 'theme';
 
 // ---------- GitHub linguist language colors ----------
 const LANG_COLORS = {
@@ -27,25 +28,11 @@ const LANG_COLORS = {
   Ruby: '#701516',
   Shell: '#89e051',
   Dockerfile: '#384d54',
-  JupyterNotebook: '#DA5B0B',
   Dart: '#00B4AB',
   Lua: '#000080',
   Zig: '#ec915c',
   Markdown: '#083fa1',
-  Solid: '#384d54',
-  'Objective-C': '#438eff',
-  Elixir: '#6e4a7e',
-  Haskell: '#5e5086',
-  Clojure: '#db5855',
-  Nix: '#7e7eff',
-  R: '#198CE7',
-  Julia: '#a270ba',
-  Assembly: '#6E4C13',
-  VimScript: '#199f4b',
-  PowerShell: '#012456',
-  QML: '#44a51c',
   'Jupyter Notebook': '#DA5B0B',
-  'PLpgSQL': '#336790',
 };
 
 const DEFAULT_LANG_COLOR = '#8b949e';
@@ -59,7 +46,6 @@ const els = {
   empty: $('#empty'),
   search: $('#search'),
   sort: $('#sort'),
-  hideForks: $('#hide-forks'),
   langFilters: $('#lang-filters'),
   countPill: $('#count-pill'),
   statRepos: $('#stat-repos'),
@@ -70,9 +56,14 @@ const els = {
   bio: $('#bio'),
   generatedAt: $('#generated-at'),
   dataNote: $('#data-note'),
-  liveBadge: $('#live-badge'),
   resetBtn: $('#reset-btn'),
+  themeToggle: $('#theme-toggle'),
 };
+
+// ---------- safe DOM helpers ----------
+function setText(el, value) {
+  if (el) el.textContent = value;
+}
 
 // ---------- state ----------
 const state = {
@@ -82,7 +73,6 @@ const state = {
   query: '',
   lang: 'all',
   sort: 'updated',
-  hideForks: false,
   loaded: false,
 };
 
@@ -128,8 +118,6 @@ function formatDate(iso) {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
   });
 }
 
@@ -138,101 +126,22 @@ async function loadData() {
   showSkeletons();
 
   let data = null;
-  let live = false;
-
-  // 1) fast cached snapshot
   try {
-    const res = await fetch('/data/repos.json', { cache: 'no-cache' });
+    const res = await fetch(DATA_URL, { cache: 'no-cache' });
     if (res.ok) data = await res.json();
   } catch {
     /* ignore */
   }
 
-  // 2) background live refresh from GitHub API
-  try {
-    const liveData = await fetchLive();
-    if (liveData) {
-      data = liveData;
-      live = true;
-    }
-  } catch {
-    /* ignore, keep cached data */
-  }
-
-  if (!data) {
+  if (!data || !Array.isArray(data.repos)) {
     renderError();
     return;
   }
 
-  applyData(data, live);
+  applyData(data);
 }
 
-async function fetchLive() {
-  const headers = { Accept: 'application/vnd.github+json' };
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 6000);
-  const signal = controller.signal;
-  const [userRes, reposRes] = await Promise.all([
-    fetch(`https://api.github.com/users/${USERNAME}`, { headers, signal }),
-    fetch(`https://api.github.com/users/${USERNAME}/repos?per_page=100&page=1&sort=updated`, { headers, signal }),
-  ]);
-  if (!userRes.ok || !reposRes.ok) {
-    clearTimeout(timer);
-    throw new Error('GitHub API unavailable');
-  }
-
-  const [user, repos] = await Promise.all([userRes.json(), reposRes.json()]);
-  clearTimeout(timer);
-
-  const profile = {
-    login: user.login,
-    name: user.name,
-    bio: user.bio,
-    blog: user.blog,
-    location: user.location,
-    public_repos: user.public_repos,
-    followers: user.followers,
-    following: user.following,
-    avatar_url: user.avatar_url,
-    html_url: user.html_url,
-  };
-
-  const pick = (r) => ({
-    id: r.id,
-    name: r.name,
-    full_name: r.full_name,
-    html_url: r.html_url,
-    description: r.description,
-    language: r.language,
-    stargazers_count: r.stargazers_count,
-    forks_count: r.forks_count,
-    watchers_count: r.watchers_count,
-    topics: r.topics || [],
-    homepage: r.homepage,
-    fork: r.fork,
-    archived: r.archived,
-    updated_at: r.updated_at,
-    pushed_at: r.pushed_at,
-    created_at: r.created_at,
-  });
-
-  const cleanRepos = repos.map(pick);
-  const stats = {
-    total_stars: cleanRepos.reduce((s, r) => s + r.stargazers_count, 0),
-    total_forks: cleanRepos.reduce((s, r) => s + r.forks_count, 0),
-    original_repos: cleanRepos.filter((r) => !r.fork).length,
-  };
-
-  return {
-    profile,
-    stats,
-    repos: cleanRepos,
-    generated_at: new Date().toISOString(),
-    source: 'live',
-  };
-}
-
-function applyData(data, live) {
+function applyData(data) {
   state.repos = data.repos || [];
   state.profile = data.profile;
   state.stats = data.stats || {};
@@ -242,33 +151,27 @@ function applyData(data, live) {
   renderLangFilters();
   render();
 
-  els.generatedAt.textContent = formatDate(data.generated_at);
-  els.dataNote.textContent = live ? '数据实时来自 GitHub API' : '数据来自构建时缓存';
-  if (live) {
-    els.liveBadge.classList.remove('offline');
-    els.liveBadge.textContent = '实时同步';
-  } else {
-    els.liveBadge.classList.add('offline');
-    els.liveBadge.textContent = '缓存数据';
-  }
+  setText(els.generatedAt, formatDate(data.generated_at));
+  setText(els.dataNote, '数据来自本地配置');
 }
 
 function renderProfile() {
   const p = state.profile;
   if (!p) return;
   document.title = `${p.name || p.login} · 项目主页`;
-  els.avatar.src = p.avatar_url;
-  els.avatar.alt = `${p.login} 的头像`;
-  if (p.bio) els.bio.textContent = p.bio;
+  if (p.avatar_url && els.avatar) {
+    els.avatar.src = p.avatar_url;
+    els.avatar.alt = `${p.login} 的头像`;
+  }
 }
 
 function renderStats() {
   const p = state.profile;
   const s = state.stats;
-  els.statRepos.textContent = p?.public_repos ?? state.repos.length;
-  els.statStars.textContent = formatCount(s?.total_stars ?? 0);
-  els.statFollowers.textContent = formatCount(p?.followers ?? 0);
-  els.statFollowing.textContent = formatCount(p?.following ?? 0);
+  setText(els.statRepos, p?.public_repos ?? state.repos.length);
+  setText(els.statStars, formatCount(s?.total_stars ?? 0));
+  setText(els.statFollowers, formatCount(p?.followers ?? 0));
+  setText(els.statFollowing, formatCount(p?.following ?? 0));
 }
 
 // ---------- language filters ----------
@@ -281,7 +184,6 @@ function renderLangFilters() {
   }
   const langs = [...counts.entries()].sort((a, b) => b[1] - a[1]);
 
-  // keep only languages that actually exist
   if (state.lang !== 'all' && !counts.has(state.lang)) state.lang = 'all';
 
   const frag = document.createDocumentFragment();
@@ -316,12 +218,10 @@ function renderLangFilters() {
 function visibleRepos() {
   const q = state.query.trim().toLowerCase();
   let list = state.repos.filter((r) => {
-    if (state.hideForks && r.fork) return false;
     if (state.lang !== 'all' && r.language !== state.lang) return false;
     if (!q) return true;
     const haystack = [
       r.name,
-      r.full_name,
       r.description,
       r.language,
       ...(r.topics || []),
@@ -335,7 +235,6 @@ function visibleRepos() {
   const sorters = {
     updated: (a, b) => new Date(b.pushed_at || b.updated_at) - new Date(a.pushed_at || a.updated_at),
     stars: (a, b) => b.stargazers_count - a.stargazers_count || sorters.updated(a, b),
-    forks: (a, b) => b.forks_count - a.forks_count || sorters.updated(a, b),
     name: (a, b) => a.name.localeCompare(b.name),
   };
   list = [...list].sort(sorters[state.sort] || sorters.updated);
@@ -354,7 +253,7 @@ function render() {
   }
 
   els.cards.replaceChildren(frag);
-  els.countPill.textContent = `${list.length} / ${state.repos.length} 个项目`;
+  setText(els.countPill, `${list.length} / ${state.repos.length} 个项目`);
   els.empty.classList.toggle('hidden', list.length > 0);
   state.loaded = true;
 }
@@ -377,15 +276,8 @@ function fillCard(card, repo) {
     b.textContent = 'archived';
     badges.appendChild(b);
   }
-  if (repo.stargazers_count >= 1) {
-    const b = document.createElement('span');
-    b.className = 'badge top';
-    b.textContent = '★ 热门';
-    badges.appendChild(b);
-  }
 
-  card.querySelector('.project-desc').textContent =
-    repo.description || '暂无描述';
+  card.querySelector('.project-desc').textContent = repo.description || '暂无描述';
 
   const topics = card.querySelector('.project-topics');
   const shownTopics = (repo.topics || []).slice(0, 4);
@@ -404,8 +296,8 @@ function fillCard(card, repo) {
     langName.textContent = '—';
   }
 
-  card.querySelector('.star-count').textContent = formatCount(repo.stargazers_count);
-  card.querySelector('.fork-count').textContent = formatCount(repo.forks_count);
+  card.querySelector('.star-count').textContent = formatCount(repo.stargazers_count || 0);
+  card.querySelector('.fork-count').textContent = formatCount(repo.forks_count || 0);
   card.querySelector('.updated-text').textContent = timeAgo(repo.pushed_at || repo.updated_at);
 
   const external = card.querySelector('.meta.external');
@@ -419,7 +311,7 @@ function fillCard(card, repo) {
 // ---------- skeleton ----------
 function showSkeletons() {
   const frag = document.createDocumentFragment();
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 6; i++) {
     const card = document.createElement('div');
     card.className = 'project skeleton';
     card.innerHTML = `
@@ -435,9 +327,8 @@ function showSkeletons() {
 function renderError() {
   els.cards.replaceChildren();
   els.empty.classList.remove('hidden');
-  els.empty.querySelector('p').textContent =
-    '无法加载 GitHub 数据，请检查网络后重试';
-  els.resetBtn.textContent = '重新加载';
+  els.empty.querySelector('p').textContent = '无法加载项目数据，请检查配置后重试';
+  setText(els.resetBtn, '重新加载');
   els.resetBtn.onclick = () => location.reload();
   state.loaded = true;
 }
@@ -457,20 +348,27 @@ els.sort.addEventListener('change', (e) => {
   render();
 });
 
-els.hideForks.addEventListener('change', (e) => {
-  state.hideForks = e.target.checked;
+els.resetBtn.addEventListener('click', () => {
+  state.query = '';
+  state.lang = 'all';
+  els.search.value = '';
   renderLangFilters();
   render();
 });
 
-els.resetBtn.addEventListener('click', () => {
-  state.query = '';
-  state.lang = 'all';
-  state.hideForks = false;
-  els.search.value = '';
-  els.hideForks.checked = false;
-  renderLangFilters();
-  render();
+// ---------- theme switching ----------
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    /* ignore */
+  }
+}
+
+els.themeToggle.addEventListener('click', () => {
+  const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  applyTheme(current === 'dark' ? 'light' : 'dark');
 });
 
 // ---------- scroll reveal ----------
@@ -491,9 +389,7 @@ function initReveal() {
 }
 
 // ---------- boot ----------
-document.querySelector('#year').textContent = String(new Date().getFullYear());
+setText(document.querySelector('#year'), String(new Date().getFullYear()));
 
 initReveal();
 loadData();
-
-
