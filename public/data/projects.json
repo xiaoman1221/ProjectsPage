@@ -1,6 +1,6 @@
 {
   "source": "custom",
-  "generated_at": "2026-08-19T00:00:00+08:00",
+  "generated_at": "2026-08-38T00:00:00+08:00",
   "profile": {
     "login": "xiaoman1221",
     "name": "小满1221",
@@ -72,7 +72,20 @@
       "language": "Go",
       "stargazers_count": 0,
       "forks_count": 0,
-      "topics": ["domain", "go"],
+      "topics": ["health", "go"],
+      "fork": false,
+      "archived": false,
+      "pushed_at": "2026-08-17T07:39:01Z"
+    },
+    {
+      "name": "YggdrasilSkinServer",
+      "html_url": "https://git.1v.fit/xiaoman1221/YggdrasilSkinServer",
+      "homepage": "https://yss.1v.fit",
+      "description": "自托管 Minecraft 皮肤站与 Yggdrasil 认证服务器。",
+      "language": "Go",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "topics": ["domain","minecraft","yggdrasil", "go"],
       "fork": false,
       "archived": false,
       "pushed_at": "2026-08-17T07:39:01Z"
